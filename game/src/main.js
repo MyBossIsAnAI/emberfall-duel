@@ -5,6 +5,8 @@ import { attack, newDuel, playCard, startTurn } from "./state.js";
 import { CARD_POOL, makeCard } from "./cards.js";
 
 const app = document.getElementById("app");
+let soundOn=true, audioCtx=null;
+function beep(freq=440,dur=.08){ if(!soundOn) return; try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.value=freq; g.gain.setValueAtTime(.08,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur); o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);}catch(e){} }
 let state = newDuel();
 
 function show() {
@@ -42,10 +44,11 @@ function endTurn() {
 }
 
 function wireBattle() {
-  document.getElementById("end-turn").addEventListener("click", endTurn);
+  document.getElementById("end-turn").addEventListener("click", ()=>{beep(330);endTurn();});
+  const sb=document.getElementById("sound"); if(sb) sb.addEventListener("click",()=>{soundOn=!soundOn;sb.textContent=soundOn?"🔊":"🔇";beep(660);});
   app.querySelectorAll("[data-hand]").forEach((el) => {
     el.addEventListener("click", () => {
-      if (playCard(state, state.player, state.enemy, Number(el.dataset.hand))) show();
+      if (playCard(state, state.player, state.enemy, Number(el.dataset.hand))) {beep(520);show();}
     });
   });
   app.querySelectorAll("[data-attacker]").forEach((el) => {
@@ -58,7 +61,7 @@ function wireBattle() {
   });
   app.querySelectorAll("[data-target]").forEach((el) => {
     el.addEventListener("click", () => {
-      if (state.selected && attack(state, state.player, state.enemy, state.selected, Number(el.dataset.target))) {
+      if (state.selected && attack(state, state.player, state.enemy, state.selected, Number(el.dataset.target))) { beep(180,.12);
         state.selected = null;
         show();
       }
@@ -67,7 +70,7 @@ function wireBattle() {
   const enemyHero = app.querySelector("[data-hero]");
   if (enemyHero) {
     enemyHero.addEventListener("click", () => {
-      if (state.selected && attack(state, state.player, state.enemy, state.selected, "hero")) {
+      if (state.selected && attack(state, state.player, state.enemy, state.selected, "hero")) { beep(140,.15);
         state.selected = null;
         show();
       }
@@ -100,7 +103,7 @@ function demoScene(scene) {
   state.enemy.board = [pick("Coral Warden", false), pick("Ember Knight", false)];
   state.player.board = [pick("Ancient Treant", true), pick("Flame Juggler", true)];
   state.player.hand = [pick("Magma Brute", false), pick("Tide Sprite", false), pick("Venom Dryad", false)];
-  state.log = ["Flame Juggler hit Ash Queen for 1. Your move."];
+  state.player.armor=2; state.log=["Flame Juggler hit Ash Queen for 1. Your move.","You played Ancient Treant.","Ash Queen played Coral Warden."];
   if (scene === "won") {
     state.enemy.hp = 0;
     state.phase = "over";

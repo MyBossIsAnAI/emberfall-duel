@@ -28,7 +28,7 @@ function heroHtml(hero, side, state) {
   return `<div class="hero ${side} ${targetable ? "targetable" : ""}" ${side === "enemy" ? 'data-hero="enemy"' : ""}>
     <div class="portrait">${hero.portrait}</div>
     <div class="hinfo"><div class="hname">${esc(hero.name)}</div>
-    <div class="hstats">♥ ${hero.hp} / ${hero.maxHp} &nbsp; 🂠 ${hero.deck.length} in deck</div>
+    <div class="hstats">♥ ${hero.hp}/${hero.maxHp}${hero.armor?` &nbsp; 🛡 ${hero.armor}`:""} &nbsp; 🂠 ${hero.deck.length}</div>
     <div class="pips">${pips}<span class="energy">${hero.energy}/${hero.maxEnergy} energy</span></div></div>
   </div>`;
 }
@@ -53,7 +53,7 @@ export function renderTitle(app) {
     <div class="title-cards">${["ember", "tide", "thorn"].map((suit) =>
       `<span class="title-suit" style="--suit:${SUITS[suit].color}">${SUITS[suit].icon} ${SUITS[suit].label}</span>`).join("")}</div>
     <button id="start" class="big-button">Start the duel</button>
-    <p class="hint">Click a glowing card to play it. Click a ready minion, then a target. Press E to end turn.</p>
+    <p class="hint">18-card decks · armor, fatigue & battle log · Click glowing card, then target. E ends turn.</p>
   </div>`;
 }
 
@@ -69,7 +69,9 @@ export function renderBattle(app, state) {
     ${boardRow(enemy, "enemy", state)}
     <div class="middle"><div class="turn">Turn ${state.turn}</div>
       <div class="log">${esc(state.log[0] || "Your move.")}</div>
+      <button id="sound" class="small-button" title="Toggle sound">🔊</button>
       <button id="end-turn" class="big-button">End turn (E)</button></div>
+    <div class="battle-log">${state.log.slice(0,4).map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>
     ${boardRow(player, "player", state)}
     <div class="bottom-row">${heroHtml(player, "player", state)}<div class="hand">${hand}</div></div>
   </div>`;

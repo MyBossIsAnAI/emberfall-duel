@@ -18,6 +18,12 @@ export const CARD_POOL = [
   { name: "Briar Archer", suit: "thorn", cost: 2, atk: 3, hp: 1, text: "Glass cannon of the greenwood." },
   { name: "Ancient Treant", suit: "thorn", cost: 5, atk: 4, hp: 8, text: "Guard: enemies must attack this first.", guard: true },
   { name: "Venom Dryad", suit: "thorn", cost: 4, atk: 4, hp: 4, text: "Battlecry: deal 2 to the enemy hero.", battlecry: 2 },
+  { name: "Ash Phoenix", suit: "ember", cost: 4, atk: 3, hp: 3, text: "Rush. Battlecry: 1 to all enemy minions.", rush: true, aoe: 1 },
+  { name: "War Drummer", suit: "ember", cost: 3, atk: 2, hp: 3, text: "Battlecry: your other minions +1 attack.", buff: 1 },
+  { name: "Frost Leviathan", suit: "tide", cost: 5, atk: 4, hp: 6, text: "Guard. Battlecry: draw a card.", guard: true, draw: 1 },
+  { name: "Tide Cleric", suit: "tide", cost: 2, atk: 1, hp: 3, text: "Battlecry: heal 2, gain 2 armor.", heal: 2, armor: 2 },
+  { name: "Barkshield", suit: "thorn", cost: 2, atk: 1, hp: 5, text: "Guard. Battlecry: gain 3 armor.", guard: true, armor: 3 },
+  { name: "Spore Witch", suit: "thorn", cost: 3, atk: 2, hp: 3, text: "Battlecry: draw 2 cards.", draw: 2 },
 ];
 
 let nextId = 1;

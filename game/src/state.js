@@ -2,7 +2,7 @@
 import { buildDeck } from "./cards.js";
 
 export function newHero(name, portrait) {
-  return { name, portrait, hp: 30, maxHp: 30, energy: 0, maxEnergy: 0, hand: [], board: [], deck: [] };
+  return { name, portrait, hp: 30, maxHp: 30, armor: 0, fatigue: 0, energy: 0, maxEnergy: 0, hand: [], board: [], deck: [] };
 }
 
 export function newDuel(random = Math.random) {
@@ -12,13 +12,17 @@ export function newDuel(random = Math.random) {
   enemy.deck = buildDeck(random);
   const state = { player, enemy, turn: 1, phase: "title", log: [], winner: null, selected: null };
   drawCards(player, 4);
-  drawCards(enemy, 4);
+  enemy.armor = 6; drawCards(enemy, 5);
   return state;
 }
 
-export function drawCards(hero, count) {
-  for (let i = 0; i < count && hero.deck.length && hero.hand.length < 8; i++) {
-    hero.hand.push(hero.deck.pop());
+export function drawCards(hero, count, state) {
+  for (let i = 0; i < count; i++) {
+    if (!hero.deck.length) {
+      hero.fatigue += 1;
+      if (state) { state.log.unshift(`${hero.name} takes ${hero.fatigue} fatigue damage (empty deck).`); damageHero(state, hero, hero.fatigue); }
+      else hero.hp -= hero.fatigue;
+    } else if (hero.hand.length < 8) hero.hand.push(hero.deck.pop());
   }
 }
 
@@ -29,7 +33,7 @@ export function startTurn(state, hero) {
     minion.ready = true;
     minion.justPlayed = false;
   }
-  drawCards(hero, 1);
+  drawCards(hero, 1, state);
 }
 
 export function playCard(state, hero, foe, cardId) {
@@ -43,8 +47,11 @@ export function playCard(state, hero, foe, cardId) {
   card.justPlayed = !card.rush;
   hero.board.push(card);
   if (card.battlecry) damageHero(state, foe, card.battlecry);
+  if (card.aoe) { foe.board.forEach(m=>m.hp-=card.aoe); foe.board=foe.board.filter(m=>m.hp>0); }
+  if (card.buff) hero.board.forEach(m=>{ if(m!==card) m.atk+=card.buff; });
+  if (card.armor) hero.armor += card.armor;
   if (card.heal) hero.hp = Math.min(hero.maxHp, hero.hp + card.heal);
-  if (card.draw) drawCards(hero, card.draw);
+  if (card.draw) drawCards(hero, card.draw, state);
   state.log.unshift(`${hero.name} played ${card.name}.`);
   return true;
 }
@@ -77,7 +84,7 @@ export function attack(state, hero, foe, attackerId, targetId) {
 }
 
 export function damageHero(state, hero, amount) {
-  hero.hp -= amount;
+  const absorbed = Math.min(hero.armor||0, amount); hero.armor=(hero.armor||0)-absorbed; hero.hp -= amount-absorbed;
   checkEnd(state);
 }
 
